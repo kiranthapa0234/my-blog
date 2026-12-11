@@ -5,55 +5,1616 @@ import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 ---
 
+---
+/**
+ * index.astro — Homepage for a modern blog / content site
+ * ---------------------------------------------------------
+ * Everything is in one file so you can copy-paste and run:
+ *   src/pages/index.astro
+ *
+ * Sections:
+ *   1. SEO <head> + JSON-LD (WebSite, Organization, FAQPage)
+ *   2. Sticky header + mobile nav
+ *   3. Hero with search
+ *   4. Featured / latest posts
+ *   5. Categories
+ *   6. Newsletter
+ *   7. FAQ (searchable accordion)
+ *   8. Terms & Conditions
+ *   9. Privacy Policy + Cookies
+ *  10. Footer + cookie banner + back-to-top
+ *
+ * To use a real content collection, uncomment the getCollection block below.
+ */
+
+// import { getCollection } from 'astro:content';
+// const posts = (await getCollection('blog'))
+//   .filter((p) => !p.data.draft)
+//   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const site = {
+  name: 'Inkwell',
+  tagline: 'Ideas worth reading, every single week.',
+  description:
+    'Inkwell is a modern blog about design, engineering and building products people love. Long-form essays, practical tutorials and honest field notes.',
+  url: 'https://example.com',
+  email: 'hello@example.com',
+  twitter: '@inkwell',
+};
+
+const lastUpdated = 'December 11, 2026';
+
+const posts = [
+  {
+    title: 'Designing for calm: interfaces that respect attention',
+    excerpt:
+      'Why the best products feel quiet, and the six patterns we use to remove noise without removing power.',
+    category: 'Design',
+    date: '2026-11-28',
+    read: '8 min',
+    featured: true,
+    c1: '#6366f1',
+    c2: '#0ea5e9',
+    href: '/blog/designing-for-calm',
+  },
+  {
+    title: 'Astro islands, explained like you are five',
+    excerpt:
+      'A practical mental model for partial hydration — and when it actually saves you money on hosting.',
+    category: 'Engineering',
+    date: '2026-11-19',
+    read: '12 min',
+    featured: true,
+    c1: '#f59e0b',
+    c2: '#ef4444',
+    href: '/blog/astro-islands-explained',
+  },
+  {
+    title: 'The 90-minute writing habit that shipped 40 posts',
+    excerpt:
+      'My exact weekly routine for researching, drafting and publishing without burning out.',
+    category: 'Writing',
+    date: '2026-11-07',
+    read: '6 min',
+    featured: true,
+    c1: '#10b981',
+    c2: '#14b8a6',
+    href: '/blog/90-minute-writing-habit',
+  },
+  {
+    title: 'Stop A/B testing your homepage',
+    excerpt:
+      'Most early-stage teams optimise the wrong thing. Here is what to measure instead.',
+    category: 'Product',
+    date: '2026-10-30',
+    read: '7 min',
+    featured: false,
+    c1: '#8b5cf6',
+    c2: '#ec4899',
+    href: '/blog/stop-ab-testing',
+  },
+  {
+    title: 'A content model that scales past 1,000 posts',
+    excerpt:
+      'Taxonomies, slugs, canonical URLs and the boring decisions that save you later.',
+    category: 'Engineering',
+    date: '2026-10-21',
+    read: '10 min',
+    featured: false,
+    c1: '#0ea5e9',
+    c2: '#22d3ee',
+    href: '/blog/content-model-that-scales',
+  },
+  {
+    title: 'How we cut our newsletter churn by 38%',
+    excerpt:
+      'Onboarding sequence, send frequency, and one unsubscribing question that changed everything.',
+    category: 'Growth',
+    date: '2026-10-09',
+    read: '9 min',
+    featured: false,
+    c1: '#f97316',
+    c2: '#eab308',
+    href: '/blog/cut-newsletter-churn',
+  },
+];
+
+const categories = [
+  { name: 'Design', count: 42, href: '/category/design' },
+  { name: 'Engineering', count: 68, href: '/category/engineering' },
+  { name: 'Product', count: 31, href: '/category/product' },
+  { name: 'Writing', count: 24, href: '/category/writing' },
+  { name: 'Growth', count: 19, href: '/category/growth' },
+  { name: 'Career', count: 15, href: '/category/career' },
+];
+
+const faqs = [
+  {
+    q: 'What is Inkwell and who is it for?',
+    a: 'Inkwell is an independent publication for designers, developers and founders who build software. Every week we publish one long-form essay and one practical tutorial. Everything is free to read, with no paywall on archives.',
+  },
+  {
+    q: 'How often do you publish new articles?',
+    a: 'We publish two new articles every week — typically Tuesday and Thursday. The newsletter goes out every Friday morning and includes a short summary of everything published that week plus three links we found interesting.',
+  },
+  {
+    q: 'Do I need an account to read?',
+    a: 'No. All articles, tutorials and archives are publicly accessible without registration. An account is only needed if you want to save bookmarks, comment on posts, or manage your newsletter preferences.',
+  },
+  {
+    q: 'Is the newsletter really free?',
+    a: 'Yes, completely free. We fund the publication through occasional sponsor placements at the bottom of the newsletter and through a small paid membership tier that unlocks nothing extra — it is simply a tip jar for readers who want to support the work.',
+  },
+  {
+    q: 'Can I republish or translate your articles?',
+    a: 'You may quote up to 200 words with a clear attribution and a link back to the original article. Full republication requires written permission — email us and we usually say yes for non-commercial translations that link to the source.',
+  },
+  {
+    q: 'How do I unsubscribe from the newsletter?',
+    a: 'Every email includes a one-click unsubscribe link in the footer. It is processed instantly — no confirmation loop, no dark patterns. You can also manage preferences or delete your data entirely from the link in any email.',
+  },
+  {
+    q: 'Do you accept guest posts or sponsored content?',
+    a: 'We accept a small number of guest posts each quarter from practitioners with hands-on experience. Sponsored content is always clearly labelled at the top of the article and never mixed with editorial. We do not sell do-follow links.',
+  },
+  {
+    q: 'How do I report an error or a broken link?',
+    a: 'Email hello@example.com with the article URL and a short description. Corrections are made within 48 hours and noted at the bottom of the article with a timestamp so the record stays transparent.',
+  },
+];
+
+const terms = [
+  {
+    title: '1. Acceptance of terms',
+    body: 'By accessing or using this website, you agree to be bound by these Terms & Conditions and our Privacy Policy. If you do not agree with any part of these terms, please discontinue use of the site immediately.',
+  },
+  {
+    title: '2. Use of content',
+    body: 'All articles, images, code samples and other materials on this site are the intellectual property of the site owner unless otherwise credited. You may read, print and share links freely. You may quote up to 200 words with attribution and a link back to the original article. Republishing full articles, scraping content for AI training corpora, or redistributing it commercially without written permission is not allowed.',
+  },
+  {
+    title: '3. User accounts and conduct',
+    body: 'If you create an account, you are responsible for keeping your credentials secure and for all activity under your account. You agree not to post unlawful, defamatory, harassing or spam content; not to impersonate others; and not to attempt to gain unauthorised access to the site or its underlying infrastructure.',
+  },
+  {
+    title: '4. Comments and community content',
+    body: 'Comments are moderated lightly. By posting a comment you grant us a non-exclusive, royalty-free licence to display, store and reproduce that content on the site. We may remove any content at our discretion, particularly content that is abusive, off-topic or promotional.',
+  },
+  {
+    title: '5. Third-party links and services',
+    body: 'This site links to external websites and uses third-party services (analytics, email delivery, payment processing). We are not responsible for the content, privacy practices or availability of those third parties. Your use of a third-party service is governed by that service’s own terms.',
+  },
+  {
+    title: '6. Disclaimer of warranties',
+    body: 'Content is provided on an “as is” and “as available” basis for general informational purposes only. We make no warranty that the site will be uninterrupted, error-free or free of harmful components. Technical tutorials are tested at time of publication; code you run is at your own risk.',
+  },
+  {
+    title: '7. Limitation of liability',
+    body: 'To the fullest extent permitted by law, we shall not be liable for any indirect, incidental, special, consequential or punitive damages, or any loss of profits, data or goodwill, arising from your use of or inability to use the site.',
+  },
+  {
+    title: '8. Changes to these terms',
+    body: 'We may update these terms from time to time. Material changes will be announced on this page with a new “last updated” date. Continued use of the site after changes take effect constitutes acceptance of the revised terms.',
+  },
+  {
+    title: '9. Governing law',
+    body: 'These terms are governed by the laws of the jurisdiction in which the site owner is established, without regard to conflict-of-law principles. Any dispute shall be brought before the competent courts of that jurisdiction.',
+  },
+];
+
+const privacy = [
+  {
+    title: 'What we collect',
+    body: 'Your email address if you subscribe to the newsletter; an anonymous, aggregated page-view count; and basic technical data (browser, referrer, country) used for security and performance monitoring. We do not run advertising trackers or sell data to brokers.',
+  },
+  {
+    title: 'Cookies we set',
+    body: 'A single functional cookie for session state and a preference cookie for dark mode. Optional analytics cookies are only set after you accept them in the cookie banner. You can withdraw consent at any time via the “Cookie settings” link in the footer.',
+  },
+  {
+    title: 'How we use your data',
+    body: 'To deliver the newsletter you asked for, to understand which articles are useful, and to protect the site from abuse. We never use your email address for anything other than the communications you opted into.',
+  },
+  {
+    title: 'Data retention and deletion',
+    body: 'Newsletter data is retained until you unsubscribe or request deletion, after which it is purged within 30 days. Anonymous analytics data is retained for 14 months. Email hello@example.com to request a copy or deletion of your data.',
+  },
+  {
+    title: 'Your rights',
+    body: 'Depending on where you live, you may have the right to access, correct, export, restrict or delete your personal data, and to object to processing. We honour these requests regardless of jurisdiction within 30 days.',
+  },
+  {
+    title: 'Contact',
+    body: 'Questions about privacy can be sent to hello@example.com. If you are unsatisfied with our response, you may lodge a complaint with your local data protection authority.',
+  },
+];
+
+/* ---------- Structured data ---------- */
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const siteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  url: site.url,
+  description: site.description,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${site.url}/search?q={query}`,
+    'query-input': 'required name=query',
+  },
+};
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  url: site.url,
+  logo: `${site.url}/logo.png`,
+  sameAs: [`https://twitter.com/${site.twitter.replace('@', '')}`],
+};
+
+const fmt = (d: string) =>
+  new Date(d).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+---
+
 <!doctype html>
 <html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{site.name} — {site.tagline}</title>
+    <meta name="description" content={site.description} />
+    <link rel="canonical" href={site.url} />
+    <meta name="theme-color" content="#4f46e5" />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={`${site.name} — ${site.tagline}`} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:url" content={site.url} />
+    <meta property="og:image" content={`${site.url}/og.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={site.twitter} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(siteSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- ================= HEADER ================= -->
+    <header class="site-header" data-header>
+      <div class="wrap header-inner">
+        <a class="brand" href="/" aria-label={`${site.name} home`}>
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span class="brand-name">{site.name}</span>
+        </a>
+
+        <nav class="nav" aria-label="Primary">
+          <button
+            class="nav-toggle"
+            data-nav-toggle
+            aria-expanded="false"
+            aria-controls="primary-menu"
+          >
+            <span class="sr-only">Toggle menu</span>
+            <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+
+          <ul class="nav-menu" id="primary-menu" data-nav-menu>
+            <li><a href="#latest">Articles</a></li>
+            <li><a href="#categories">Topics</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#terms">Terms</a></li>
+            <li><a href="#privacy">Privacy</a></li>
+            <li><a class="btn btn-sm" href="#newsletter">Subscribe</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================= HERO ================= -->
+      <section class="hero">
+        <div class="wrap hero-inner">
+          <p class="eyebrow">New issue every Friday · Free forever</p>
+          <h1>
+            Ideas worth reading,<br />
+            <span class="grad">delivered weekly.</span>
+          </h1>
+          <p class="lede">{site.description}</p>
+
+          <form class="hero-search" role="search" action="/search" method="get">
+            <label class="sr-only" for="q">Search articles</label>
+            <input
+              id="q"
+              name="q"
+              type="search"
+              placeholder="Search 200+ essays & tutorials…"
+              autocomplete="off"
+            />
+            <button class="btn" type="submit">Search</button>
+          </form>
+
+          <ul class="hero-stats">
+            <li><strong>210+</strong><span>articles</span></li>
+            <li><strong>18k</strong><span>subscribers</span></li>
+            <li><strong>0</strong><span>paywalls</span></li>
+          </ul>
+        </div>
+        <div class="hero-glow" aria-hidden="true"></div>
+      </section>
+
+      <!-- ================= LATEST POSTS ================= -->
+      <section id="latest" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2>Latest articles</h2>
+              <p class="muted">Hand-picked long reads from the archive.</p>
+            </div>
+            <a class="link-arrow" href="/blog">All articles →</a>
+          </div>
+
+          <div class="grid">
+            {
+              posts.map((post, i) => (
+                <article class={`card${post.featured && i === 0 ? ' card-wide' : ''}`}>
+                  <a class="card-media" href={post.href} style={`--c1:${post.c1};--c2:${post.c2}`}>
+                    <span class="card-cat">{post.category}</span>
+                  </a>
+                  <div class="card-body">
+                    <h3><a href={post.href}>{post.title}</a></h3>
+                    <p>{post.excerpt}</p>
+                    <div class="card-meta">
+                      <time datetime={post.date}>{fmt(post.date)}</time>
+                      <span aria-hidden="true">·</span>
+                      <span>{post.read} read</span>
+                    </div>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CATEGORIES ================= -->
+      <section id="categories" class="section section-soft">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2>Browse by topic</h2>
+              <p class="muted">Find exactly what you came for.</p>
+            </div>
+          </div>
+          <ul class="chips">
+            {
+              categories.map((c) => (
+                <li>
+                  <a class="chip" href={c.href}>
+                    {c.name}
+                    <span class="chip-count">{c.count}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= NEWSLETTER ================= -->
+      <section id="newsletter" class="section">
+        <div class="wrap">
+          <div class="cta">
+            <div>
+              <h2>One email. Every Friday.</h2>
+              <p class="muted">
+                Join 18,000+ designers and developers. No spam, no tracking pixels, unsubscribe in one click.
+              </p>
+            </div>
+            <form class="subscribe" data-newsletter novalidate>
+              <label class="sr-only" for="email">Email address</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                placeholder="you@example.com"
+                autocomplete="email"
+              />
+              <button class="btn" type="submit">Subscribe</button>
+              <p class="form-msg" data-newsletter-msg role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section id="faq" class="section section-soft">
+        <div class="wrap narrow">
+          <div class="section-head">
+            <div>
+              <h2>Frequently asked questions</h2>
+              <p class="muted">Everything about reading, subscribing and republishing.</p>
+            </div>
+          </div>
+
+          <div class="faq-search">
+            <label class="sr-only" for="faq-filter">Filter questions</label>
+            <input id="faq-filter" type="search" placeholder="Filter questions…" data-faq-filter />
+          </div>
+
+          <div class="accordion" data-faq-list>
+            {
+              faqs.map((f, i) => (
+                <details class="acc" data-faq-item open={i === 0}>
+                  <summary>
+                    <span>{f.q}</span>
+                    <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </summary>
+                  <div class="acc-body"><p>{f.a}</p></div>
+                </details>
+              ))
+            }
+          </div>
+          <p class="empty" data-faq-empty hidden>No questions matched. Try another keyword.</p>
+
+          <p class="muted small">
+            Still stuck? Email <a href={`mailto:${site.email}`}>{site.email}</a> — we reply within two business days.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= TERMS ================= -->
+      <section id="terms" class="section">
+        <div class="wrap narrow">
+          <div class="section-head">
+            <div>
+              <h2>Terms &amp; Conditions</h2>
+              <p class="muted">Last updated: {lastUpdated}</p>
+            </div>
+          </div>
+
+          <div class="legal">
+            <p class="muted">
+              These terms govern your use of {site.name}. Please read them carefully — they explain what you
+              may do with our content and what you can expect from us.
+            </p>
+
+            {
+              terms.map((t) => (
+                <details class="acc acc-legal">
+                  <summary>
+                    <span>{t.title}</span>
+                    <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </summary>
+                  <div class="acc-body"><p>{t.body}</p></div>
+                </details>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PRIVACY ================= -->
+      <section id="privacy" class="section section-soft">
+        <div class="wrap narrow">
+          <div class="section-head">
+            <div>
+              <h2>Privacy Policy</h2>
+              <p class="muted">Last updated: {lastUpdated}</p>
+            </div>
+          </div>
+
+          <div class="legal">
+            <p class="muted">
+              Short version: we collect the minimum, we never sell it, and you can delete it at any time.
+            </p>
+
+            {
+              privacy.map((p) => (
+                <details class="acc acc-legal">
+                  <summary>
+                    <span>{p.title}</span>
+                    <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </summary>
+                  <div class="acc-body"><p>{p.body}</p></div>
+                </details>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true">✦</span>
+            <span class="brand-name">{site.name}</span>
+          </a>
+          <p class="muted small">{site.description}</p>
+        </div>
+
+        <nav aria-label="Content">
+          <h3>Content</h3>
+          <ul>
+            <li><a href="/blog">All articles</a></li>
+            <li><a href="#categories">Topics</a></li>
+            <li><a href="/authors">Authors</a></li>
+            <li><a href="/rss.xml">RSS feed</a></li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Legal">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="#terms">Terms &amp; Conditions</a></li>
+            <li><a href="#privacy">Privacy Policy</a></li>
+            <li><a href="/cookies">Cookie Policy</a></li>
+            <li><a href="/disclaimer">Disclaimer</a></li>
+            <li><button class="linklike" data-cookie-settings>Cookie settings</button></li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Company">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="/about">About</a></li>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href="/sponsor">Sponsor us</a></li>
+            <li><a href="/write-for-us">Write for us</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="wrap footer-bottom">
+        <p class="small muted">© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
+        <p class="small muted">Built with Astro · Hosted on the edge</p>
+      </div>
+    </footer>
+
+    <!-- ================= COOKIE BANNER ================= -->
+    <div class="cookie" data-cookie-banner hidden>
+      <p class="small">
+        We use one functional cookie and optional analytics cookies. Read our
+        <a href="#privacy">Privacy Policy</a>.
+      </p>
+      <div class="cookie-actions">
+        <button class="btn btn-ghost btn-sm" data-cookie-reject>Essential only</button>
+        <button class="btn btn-sm" data-cookie-accept>Accept all</button>
+      </div>
+    </div>
+
+    <button class="to-top" data-to-top aria-label="Back to top" hidden>↑</button>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script>
+      /* ---------- Mobile nav ---------- */
+      const navToggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+      const navMenu = document.querySelector<HTMLElement>('[data-nav-menu]');
+
+      navToggle?.addEventListener('click', () => {
+        const open = navToggle.getAttribute('aria-expanded') === 'true';
+        navToggle.setAttribute('aria-expanded', String(!open));
+        navMenu?.classList.toggle('is-open', !open);
+      });
+
+      navMenu?.querySelectorAll('a').forEach((a) =>
+        a.addEventListener('click', () => {
+          navToggle?.setAttribute('aria-expanded', 'false');
+          navMenu.classList.remove('is-open');
+        })
+      );
+
+      /* ---------- Header shadow on scroll ---------- */
+      const header = document.querySelector<HTMLElement>('[data-header]');
+      const onScroll = () => {
+        header?.classList.toggle('is-stuck', window.scrollY > 8);
+        const toTop = document.querySelector<HTMLButtonElement>('[data-to-top]');
+        if (toTop) toTop.hidden = window.scrollY < 600;
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      /* ---------- Back to top ---------- */
+      document.querySelector('[data-to-top]')?.addEventListener('click', () =>
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      );
+
+      /* ---------- FAQ filter ---------- */
+      const faqFilter = document.querySelector<HTMLInputElement>('[data-faq-filter]');
+      const faqItems = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-faq-item]'));
+      const faqEmpty = document.querySelector<HTMLElement>('[data-faq-empty]');
+
+      faqFilter?.addEventListener('input', () => {
+        const term = faqFilter.value.trim().toLowerCase();
+        let visible = 0;
+
+        faqItems.forEach((item) => {
+          const match = item.textContent?.toLowerCase().includes(term) ?? true;
+          item.hidden = !match;
+          if (match) visible++;
+        });
+
+        if (faqEmpty) faqEmpty.hidden = visible !== 0;
+      });
+
+      /* ---------- Newsletter (demo) ---------- */
+      const form = document.querySelector<HTMLFormElement>('[data-newsletter]');
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const msg = form.querySelector<HTMLElement>('[data-newsletter-msg]');
+        const input = form.querySelector<HTMLInputElement>('input[type="email"]');
+        if (!input || !msg) return;
+
+        if (!input.checkValidity()) {
+          msg.textContent = 'Please enter a valid email address.';
+          msg.dataset.state = 'error';
+          input.focus();
+          return;
+        }
+
+        // TODO: replace with your real endpoint (e.g. fetch('/api/subscribe', {...}))
+        msg.textContent = '🎉 You’re in! Check your inbox to confirm.';
+        msg.dataset.state = 'ok';
+        form.reset();
+      });
+
+      /* ---------- Cookie banner ---------- */
+      const KEY = 'inkwell-cookie-consent';
+      const banner = document.querySelector<HTMLElement>('[data-cookie-banner]');
+
+      const stored = localStorage.getItem(KEY);
+      if (!stored && banner) banner.hidden = false;
+
+      const closeBanner = (choice: string) => {
+        localStorage.setItem(KEY, choice);
+        if (banner) banner.hidden = true;
+      };
+
+      document.querySelector('[data-cookie-accept]')?.addEventListener('click', () => closeBanner('all'));
+      document.querySelector('[data-cookie-reject]')?.addEventListener('click', () => closeBanner('essential'));
+      document.querySelector('[data-cookie-settings]')?.addEventListener('click', () => {
+        localStorage.removeItem(KEY);
+        if (banner) banner.hidden = false;
+        banner?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      });
+    </script>
+
+    <!-- ================= STYLES ================= -->
+    <style is:global>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg: #ffffff;
+        --bg-soft: #f6f7fb;
+        --bg-card: #ffffff;
+        --text: #0d1424;
+        --muted: #5a6577;
+        --line: #e4e8f0;
+        --brand: #4f46e5;
+        --brand-soft: #eef0ff;
+        --brand-2: #0ea5e9;
+        --radius: 18px;
+        --radius-sm: 12px;
+        --shadow: 0 12px 34px -14px rgba(13, 20, 36, 0.22);
+        --shadow-lg: 0 30px 60px -30px rgba(13, 20, 36, 0.35);
+        --max: 1140px;
+        --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Inter, sans-serif;
+        color-scheme: light;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0e17;
+          --bg-soft: #101725;
+          --bg-card: #121a2a;
+          --text: #e9eefb;
+          --muted: #9aa6bd;
+          --line: #1f2a3d;
+          --brand: #8b87ff;
+          --brand-soft: #1a1f3d;
+          --brand-2: #38bdf8;
+          --shadow: 0 12px 34px -14px rgba(0, 0, 0, 0.7);
+          --shadow-lg: 0 30px 60px -30px rgba(0, 0, 0, 0.85);
+          color-scheme: dark;
+        }
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 84px;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      img,
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+
+      h1,
+      h2,
+      h3 {
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 0 0 0.5em;
+      }
+
+      p {
+        margin: 0 0 1em;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: var(--max);
+        margin-inline: auto;
+        padding-inline: 20px;
+      }
+
+      .narrow {
+        max-width: 820px;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .small {
+        font-size: 0.875rem;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -999px;
+        top: 0;
+        z-index: 200;
+        background: var(--brand);
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 0 0 12px 0;
+      }
+
+      .skip-link:focus {
+        left: 0;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+        border-radius: 6px;
+      }
+    </style>
+
+    <style>
+      /* ---------------- Header ---------------- */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        backdrop-filter: saturate(180%) blur(14px);
+        background: color-mix(in srgb, var(--bg) 82%, transparent);
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .site-header.is-stuck {
+        border-bottom-color: var(--line);
+        box-shadow: var(--shadow);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        min-height: 68px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        font-size: 1.12rem;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        color: #fff;
+        background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        font-size: 0.85rem;
+      }
+
+      .nav-menu {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .nav-menu a:not(.btn) {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-size: 0.94rem;
+        font-weight: 500;
+        color: var(--muted);
+        transition: color 0.15s ease, background 0.15s ease;
+      }
+
+      .nav-menu a:not(.btn):hover {
+        color: var(--text);
+        background: var(--bg-soft);
+      }
+
+      .nav-toggle {
+        display: none;
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px;
+        cursor: pointer;
+        color: var(--text);
+      }
+
+      .bars {
+        display: grid;
+        gap: 4px;
+        width: 18px;
+      }
+
+      .bars i {
+        display: block;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+      }
+
+      /* ---------------- Buttons ---------------- */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        color: #fff;
+        font: inherit;
+        font-weight: 650;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+        box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--brand) 70%, transparent);
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 16px 30px -14px color-mix(in srgb, var(--brand) 80%, transparent);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .btn-sm {
+        padding: 9px 16px;
+        font-size: 0.88rem;
+        border-radius: 10px;
+      }
+
+      .btn-ghost {
+        background: transparent;
+        color: var(--text);
+        border-color: var(--line);
+        box-shadow: none;
+      }
+
+      .btn-ghost:hover {
+        background: var(--bg-soft);
+        box-shadow: none;
+      }
+
+      .linklike {
+        background: none;
+        border: 0;
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .linklike:hover {
+        color: var(--brand);
+      }
+
+      /* ---------------- Hero ---------------- */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(56px, 9vw, 108px) 0 clamp(48px, 7vw, 88px);
+        text-align: center;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .hero-glow {
+        position: absolute;
+        inset: -40% -10% auto;
+        height: 620px;
+        background: radial-gradient(
+            42% 55% at 30% 40%,
+            color-mix(in srgb, var(--brand) 26%, transparent),
+            transparent 70%
+          ),
+          radial-gradient(
+            38% 50% at 72% 30%,
+            color-mix(in srgb, var(--brand-2) 22%, transparent),
+            transparent 70%
+          );
+        filter: blur(30px);
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      .hero-inner {
+        position: relative;
+        max-width: 780px;
+        margin-inline: auto;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        padding: 6px 14px;
+        margin-bottom: 22px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--bg-card);
+        color: var(--muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.1rem, 6vw, 3.9rem);
+        font-weight: 820;
+        margin-bottom: 0.35em;
+      }
+
+      .grad {
+        background: linear-gradient(100deg, var(--brand), var(--brand-2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .lede {
+        font-size: clamp(1rem, 2.2vw, 1.16rem);
+        color: var(--muted);
+        max-width: 60ch;
+        margin: 0 auto 30px;
+      }
+
+      .hero-search {
+        display: flex;
+        gap: 10px;
+        max-width: 560px;
+        margin: 0 auto 34px;
+      }
+
+      .hero-search input {
+        flex: 1;
+        min-width: 0;
+        padding: 13px 18px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--bg-card);
+        color: var(--text);
+        font: inherit;
+        font-size: 0.95rem;
+        box-shadow: var(--shadow);
+      }
+
+      .hero-search input::placeholder {
+        color: var(--muted);
+      }
+
+      .hero-stats {
+        display: flex;
+        justify-content: center;
+        gap: clamp(20px, 6vw, 56px);
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .hero-stats li {
+        display: grid;
+        gap: 2px;
+      }
+
+      .hero-stats strong {
+        font-size: 1.4rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .hero-stats span {
+        font-size: 0.82rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+      }
+
+      /* ---------------- Sections ---------------- */
+      .section {
+        padding: clamp(52px, 8vw, 92px) 0;
+      }
+
+      .section-soft {
+        background: var(--bg-soft);
+        border-block: 1px solid var(--line);
+      }
+
+      .section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 34px;
+      }
+
+      .section-head h2 {
+        font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+        font-weight: 800;
+        margin-bottom: 0.2em;
+      }
+
+      .section-head p {
+        margin: 0;
+      }
+
+      .link-arrow {
+        font-weight: 650;
+        font-size: 0.94rem;
+        color: var(--brand);
+        white-space: nowrap;
+      }
+
+      .link-arrow:hover {
+        text-decoration: underline;
+      }
+
+      /* ---------------- Cards ---------------- */
+      .grid {
+        display: grid;
+        gap: 22px;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
+      }
+
+      .card-media {
+        position: relative;
+        display: block;
+        aspect-ratio: 16 / 9;
+        background: linear-gradient(135deg, var(--c1), var(--c2));
+      }
+
+      .card-media::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(120% 120% at 80% 0%, rgba(255, 255, 255, 0.35), transparent 60%);
+        mix-blend-mode: overlay;
+      }
+
+      .card-cat {
+        position: absolute;
+        left: 14px;
+        bottom: 14px;
+        z-index: 1;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #0d1424;
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      .card-body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 20px;
+        flex: 1;
+      }
+
+      .card-body h3 {
+        font-size: 1.1rem;
+        margin: 0;
+      }
+
+      .card-body h3 a:hover {
+        color: var(--brand);
+      }
+
+      .card-body p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+
+      .card-meta {
+        margin-top: auto;
+        padding-top: 12px;
+        display: flex;
+        gap: 8px;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      @media (min-width: 900px) {
+        .card-wide {
+          grid-column: span 2;
+          flex-direction: row;
+        }
+
+        .card-wide .card-media {
+          flex: 1 1 46%;
+          aspect-ratio: auto;
+          min-height: 260px;
+        }
+
+        .card-wide .card-body {
+          flex: 1 1 54%;
+          padding: 30px;
+          justify-content: center;
+        }
+
+        .card-wide .card-body h3 {
+          font-size: 1.5rem;
+        }
+      }
+
+      /* ---------------- Chips ---------------- */
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 18px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--bg-card);
+        font-weight: 600;
+        font-size: 0.94rem;
+        transition: border-color 0.18s ease, transform 0.18s ease, color 0.18s ease;
+      }
+
+      .chip:hover {
+        transform: translateY(-2px);
+        border-color: var(--brand);
+        color: var(--brand);
+      }
+
+      .chip-count {
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--bg-soft);
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
+      .chip:hover .chip-count {
+        background: var(--brand-soft);
+        color: var(--brand);
+      }
+
+      /* ---------------- Newsletter CTA ---------------- */
+      .cta {
+        display: grid;
+        gap: 28px;
+        align-items: center;
+        padding: clamp(28px, 5vw, 52px);
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        background:
+          radial-gradient(90% 140% at 0% 0%, var(--brand-soft), transparent 60%),
+          var(--bg-card);
+        box-shadow: var(--shadow);
+      }
+
+      @media (min-width: 840px) {
+        .cta {
+          grid-template-columns: 1.1fr 1fr;
+        }
+      }
+
+      .cta h2 {
+        font-size: clamp(1.4rem, 3vw, 1.9rem);
+        font-weight: 800;
+      }
+
+      .subscribe {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        position: relative;
+      }
+
+      .subscribe input {
+        flex: 1 1 220px;
+        padding: 13px 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--bg);
+        color: var(--text);
+        font: inherit;
+        font-size: 0.95rem;
+      }
+
+      .form-msg {
+        flex-basis: 100%;
+        margin: 0;
+        font-size: 0.86rem;
+        min-height: 1.2em;
+      }
+
+      .form-msg[data-state='ok'] {
+        color: #10b981;
+      }
+
+      .form-msg[data-state='error'] {
+        color: #ef4444;
+      }
+
+      /* ---------------- Accordion ---------------- */
+      .faq-search {
+        margin-bottom: 18px;
+      }
+
+      .faq-search input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--bg-card);
+        color: var(--text);
+        font: inherit;
+      }
+
+      .accordion {
+        display: grid;
+        gap: 10px;
+      }
+
+      .acc {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--bg-card);
+        overflow: hidden;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      .acc[open] {
+        border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+        box-shadow: var(--shadow);
+      }
+
+      .acc summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 17px 20px;
+        cursor: pointer;
+        font-weight: 650;
+        font-size: 1rem;
+        list-style: none;
+      }
+
+      .acc summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .chev {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 auto;
+        color: var(--muted);
+        transition: transform 0.22s ease;
+      }
+
+      .acc[open] .chev {
+        transform: rotate(180deg);
+        color: var(--brand);
+      }
+
+      .acc-body {
+        padding: 0 20px 18px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .acc-body p {
+        margin: 0;
+      }
+
+      .acc-legal summary {
+        font-size: 0.97rem;
+      }
+
+      .empty {
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .legal {
+        display: grid;
+        gap: 10px;
+      }
+
+      /* ---------------- Footer ---------------- */
+      .site-footer {
+        border-top: 1px solid var(--line);
+        background: var(--bg-soft);
+        padding-top: 56px;
+      }
+
+      .footer-grid {
+        display: grid;
+        gap: 36px;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        padding-bottom: 40px;
+      }
+
+      .footer-grid h3 {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+        margin-bottom: 14px;
+      }
+
+      .footer-grid ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 9px;
+        font-size: 0.93rem;
+      }
+
+      .footer-grid ul a:hover,
+      .footer-grid ul button:hover {
+        color: var(--brand);
+      }
+
+      .footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        padding-block: 22px;
+        border-top: 1px solid var(--line);
+      }
+
+      .footer-bottom p {
+        margin: 0;
+      }
+
+      /* ---------------- Cookie banner ---------------- */
+      .cookie {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        z-index: 150;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 16px 20px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--bg-card);
+        box-shadow: var(--shadow-lg);
+        max-width: 760px;
+        margin-inline: auto;
+      }
+
+      .cookie p {
+        margin: 0;
+        flex: 1 1 260px;
+      }
+
+      .cookie a {
+        color: var(--brand);
+        text-decoration: underline;
+      }
+
+      .cookie-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      /* ---------------- To top ---------------- */
+      .to-top {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 140;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: var(--bg-card);
+        color: var(--text);
+        font-size: 1.1rem;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        transition: transform 0.18s ease;
+      }
+
+      .to-top:hover {
+        transform: translateY(-3px);
+      }
+
+      /* ---------------- Responsive ---------------- */
+      @media (max-width: 780px) {
+        .nav-toggle {
+          display: inline-block;
+        }
+
+        .nav-menu {
+          position: absolute;
+          top: 68px;
+          left: 16px;
+          right: 16px;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 2px;
+          padding: 12px;
+          border: 1px solid var(--line);
+          border-radius: 16px;
+          background: var(--bg-card);
+          box-shadow: var(--shadow-lg);
+          display: none;
+        }
+
+        .nav-menu.is-open {
+          display: flex;
+        }
+
+        .nav-menu a:not(.btn) {
+          padding: 11px 14px;
+        }
+
+        .nav-menu .btn {
+          margin-top: 6px;
+        }
+
+        .hero-search {
+          flex-direction: column;
+        }
+
+        .hero-search .btn {
+          width: 100%;
+        }
+
+        .hero-stats {
+          flex-wrap: wrap;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          transition-duration: 0.001ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </body>
 </html>
